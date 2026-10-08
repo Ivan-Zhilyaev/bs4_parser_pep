@@ -1,28 +1,34 @@
-import logging
+"""Вспомогательные функции для парсеров."""
 
 from requests import RequestException
 
+from constants import DEFAULT_ENCODING
 from exceptions import ParserFindTagException
 
 
-def get_response(session, url):
-    """Загружает страницу и возвращает ответ или None при ошибке."""
+def get_response(session, url, encoding=DEFAULT_ENCODING):
+    """Загружает страницу и возвращает ответ.
+
+    Бросает RequestException, если загрузка не удалась.
+    """
     try:
         response = session.get(url)
-        response.encoding = 'utf-8'
+        response.encoding = encoding
         return response
-    except RequestException:
-        logging.exception(
-            f'Возникла ошибка при загрузке страницы {url}',
-            stack_info=True,
-        )
+    except RequestException as error:
+        raise RequestException(
+            f'Возникла ошибка при загрузке страницы {url}'
+        ) from error
 
 
 def find_tag(soup, tag, attrs=None):
-    """Ищет тег в супе и вызывает исключение, если тег не найден."""
+    """Ищет тег в супе.
+
+    Бросает ParserFindTagException, если тег не найден.
+    """
     searched_tag = soup.find(tag, attrs=(attrs or {}))
     if searched_tag is None:
-        error_msg = f'Не найден тег {tag} {attrs}'
-        logging.error(error_msg, stack_info=True)
-        raise ParserFindTagException(error_msg)
+        raise ParserFindTagException(
+            f'Не найден тег {tag} {attrs}'
+        )
     return searched_tag

@@ -1,46 +1,52 @@
+"""Настройка аргументов командной строки и логирования."""
+
 import argparse
 import logging
 from logging.handlers import RotatingFileHandler
 
-from constants import BASE_DIR
-
-LOG_FORMAT = '"%(asctime)s - [%(levelname)s] - %(message)s"'
-DT_FORMAT = '%d.%m.%Y %H:%M:%S'
+from constants import (
+    CLI_CLEAR_CACHE_HELP,
+    CLI_DESCRIPTION,
+    CLI_MODE_HELP,
+    CLI_OUTPUT_HELP,
+    DT_FORMAT,
+    LOG_DIR,
+    LOG_FILE,
+    LOG_FORMAT,
+)
 
 
 def configure_argument_parser(available_modes):
     """Создаёт и настраивает парсер аргументов командной строки."""
     parser = argparse.ArgumentParser(
-        description='Парсер документации Python'
+        description=CLI_DESCRIPTION
     )
     parser.add_argument(
         'mode',
         choices=available_modes,
-        help='Режимы работы парсера',
+        help=CLI_MODE_HELP,
     )
     parser.add_argument(
         '-c',
         '--clear-cache',
         action='store_true',
-        help='Очистка кеша',
+        help=CLI_CLEAR_CACHE_HELP,
     )
     parser.add_argument(
         '-o',
         '--output',
         choices=('pretty', 'file'),
-        help='Дополнительные способы вывода данных',
+        help=CLI_OUTPUT_HELP,
     )
     return parser
 
 
 def configure_logging():
     """Настраивает логирование в файл и в терминал."""
-    log_dir = BASE_DIR / 'logs'
-    log_dir.mkdir(exist_ok=True)
-    log_file = log_dir / 'parser.log'
+    LOG_DIR.mkdir(exist_ok=True)
 
     rotating_handler = RotatingFileHandler(
-        log_file, maxBytes=10 ** 6, backupCount=5
+        LOG_FILE, maxBytes=10 ** 6, backupCount=5
     )
 
     logging.basicConfig(
