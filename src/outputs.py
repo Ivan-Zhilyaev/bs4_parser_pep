@@ -6,14 +6,20 @@ import logging
 
 from prettytable import PrettyTable
 
-from constants import BASE_DIR, DATETIME_FORMAT, RESULTS_DIR_NAME
+from constants import (
+    BASE_DIR,
+    DATETIME_FORMAT,
+    OUTPUT_FILE,
+    OUTPUT_PRETTY,
+    RESULTS_DIR_NAME,
+)
 
 
 def control_output(results, cli_args):
     """Выбирает способ вывода результатов на основе аргументов CLI."""
     outputs = {
-        'pretty': pretty_output,
-        'file': file_output,
+        OUTPUT_PRETTY: pretty_output,
+        OUTPUT_FILE: file_output,
     }
     output_fn = outputs.get(cli_args.output, default_output)
     output_fn(results, cli_args)

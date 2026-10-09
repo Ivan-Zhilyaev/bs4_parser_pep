@@ -15,3 +15,7 @@ class ParserFindRowException(Exception):
 
 class ParserSkipRowException(Exception):
     """Вызывается, когда строку таблицы нужно пропустить."""
+
+
+class ParserConnectionException(Exception):
+    """Вызывается, когда не удалось загрузить страницу."""

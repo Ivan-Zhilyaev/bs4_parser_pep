@@ -7,7 +7,6 @@ from urllib.parse import urljoin
 
 import requests_cache
 from bs4 import BeautifulSoup
-from requests import RequestException
 from tqdm import tqdm
 
 from configs import configure_argument_parser, configure_logging
@@ -20,6 +19,7 @@ from constants import (
     PEP_ZERO,
 )
 from exceptions import (
+    ParserConnectionException,
     ParserFindRowException,
     ParserFindStatusException,
     ParserFindTagException,
@@ -32,7 +32,7 @@ from utils import find_tag, get_response
 def get_soup(session, url):
     """Загружает страницу и возвращает объект BeautifulSoup.
 
-    Бросает RequestException, если страница не загрузилась.
+    Бросает ParserConnectionException, если страница не загрузилась.
     """
     response = get_response(session, url)
     return BeautifulSoup(response.text, features='lxml')
@@ -41,11 +41,7 @@ def get_soup(session, url):
 def whats_new(session):
     """Парсит страницы с нововведениями версий Python."""
     whats_new_url = urljoin(MAIN_DOC_URL, 'whatsnew/')
-    try:
-        soup = get_soup(session, whats_new_url)
-    except RequestException as error:
-        logging.error(error, stack_info=True)
-        return
+    soup = get_soup(session, whats_new_url)
 
     main_div = find_tag(
         soup, 'section', attrs={'id': 'what-s-new-in-python'}
@@ -69,10 +65,11 @@ def whats_new(session):
             h1 = find_tag(soup, 'h1')
             dl = find_tag(soup, 'dl')
             dl_text = dl.text.replace('\n', ' ')
-        except (ParserFindTagException, RequestException) as error:
-            errors.append(
-                f'{version_link}: {error}'
-            )
+        except (
+            ParserFindTagException,
+            ParserConnectionException,
+        ) as error:
+            errors.append(f'{version_link}: {error}')
             continue
 
         results.append((version_link, h1.text, dl_text))
@@ -87,11 +84,7 @@ def whats_new(session):
 
 def latest_versions(session):
     """Парсит список последних версий Python и их статусов."""
-    try:
-        soup = get_soup(session, MAIN_DOC_URL)
-    except RequestException as error:
-        logging.error(error, stack_info=True)
-        return
+    soup = get_soup(session, MAIN_DOC_URL)
 
     sidebar = find_tag(
         soup, 'div', attrs={'class': 'sphinxsidebarwrapper'}
@@ -123,11 +116,7 @@ def latest_versions(session):
 def download(session):
     """Скачивает архив с документацией Python в директорию downloads."""
     downloads_url = urljoin(MAIN_DOC_URL, 'download.html')
-    try:
-        soup = get_soup(session, downloads_url)
-    except RequestException as error:
-        logging.error(error, stack_info=True)
-        return
+    soup = get_soup(session, downloads_url)
 
     main_tag = find_tag(soup, 'div', {'role': 'main'})
     table_tag = find_tag(main_tag, 'table', {'class': 'docutils'})
@@ -144,7 +133,7 @@ def download(session):
     downloads_dir.mkdir(exist_ok=True)
     archive_path = downloads_dir / filename
 
-    response = session.get(archive_url)
+    response = get_response(session, archive_url)
     with open(archive_path, 'wb') as file:
         file.write(response.content)
 
@@ -217,7 +206,7 @@ def process_pep_table(session, table_tag, statuses_counter,
         except (
             ParserFindRowException,
             ParserFindStatusException,
-            RequestException,
+            ParserConnectionException,
         ) as error:
             errors.append(str(error))
             continue
@@ -233,11 +222,7 @@ def process_pep_table(session, table_tag, statuses_counter,
 
 def pep(session):
     """Парсит документы PEP и считает количество по статусам."""
-    try:
-        soup = get_soup(session, MAIN_PEP_URL)
-    except RequestException as error:
-        logging.error(error, stack_info=True)
-        return
+    soup = get_soup(session, MAIN_PEP_URL)
 
     main_tag = find_tag(
         soup, 'section', attrs={'id': 'index-by-category'}

@@ -34,6 +34,11 @@ CLI_MODE_HELP = 'Режимы работы парсера'
 CLI_CLEAR_CACHE_HELP = 'Очистка кеша'
 CLI_OUTPUT_HELP = 'Дополнительные способы вывода данных'
 
+# Режимы вывода результатов
+OUTPUT_PRETTY = 'pretty'
+OUTPUT_FILE = 'file'
+OUTPUT_CHOICES = (OUTPUT_PRETTY, OUTPUT_FILE)
+
 # Ожидаемые статусы PEP по их сокращениям из общей таблицы
 EXPECTED_STATUS = {
     'A': ('Active', 'Accepted'),

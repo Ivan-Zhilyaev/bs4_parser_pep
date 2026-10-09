@@ -3,20 +3,20 @@
 from requests import RequestException
 
 from constants import DEFAULT_ENCODING
-from exceptions import ParserFindTagException
+from exceptions import ParserConnectionException, ParserFindTagException
 
 
 def get_response(session, url, encoding=DEFAULT_ENCODING):
     """Загружает страницу и возвращает ответ.
 
-    Бросает RequestException, если загрузка не удалась.
+    Бросает ParserConnectionException, если загрузка не удалась.
     """
     try:
         response = session.get(url)
         response.encoding = encoding
         return response
     except RequestException as error:
-        raise RequestException(
+        raise ParserConnectionException(
             f'Возникла ошибка при загрузке страницы {url}'
         ) from error
 

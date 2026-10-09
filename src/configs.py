@@ -13,6 +13,7 @@ from constants import (
     LOG_DIR,
     LOG_FILE,
     LOG_FORMAT,
+    OUTPUT_CHOICES,
 )
 
 
@@ -35,7 +36,7 @@ def configure_argument_parser(available_modes):
     parser.add_argument(
         '-o',
         '--output',
-        choices=('pretty', 'file'),
+        choices=(OUTPUT_CHOICES),
         help=CLI_OUTPUT_HELP,
     )
     return parser
